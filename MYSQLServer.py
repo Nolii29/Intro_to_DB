@@ -1,32 +1,25 @@
-#!/usr/bin/python3
 import mysql.connector
-from mysql.connector import errorcode
+from mysql.connector import Error
 
-def create_database():
-    try:
-        conn = mysql.connector.connect(
-            host="localhost",
-            user="root",
-            password="your_password"  # Replace with your actual MySQL password
-        )
-        cursor = conn.cursor()
+try:
+    
+    connection = mysql.connector.connect(
+        host="localhost",
+        user="root",       
+        password=""        
+    )
 
-        try:
-            cursor.execute("CREATE DATABASE IF NOT EXISTS alx_book_store")
-            print("Database 'alx_book_store' created successfully!")
-        except mysql.connector.Error as err:
-            print(f"Failed to create database: {err}")
+    if connection.is_connected():
+        cursor = connection.cursor()
+        
+        cursor.execute("CREATE DATABASE IF NOT EXISTS alx_book_store;")
+        print("Database 'alx_book_store' created successfully!")
 
+except mysql.connector.Error as err:
+    print(f"Error: {err}")
+
+finally:
+    if 'connection' in locals() and connection.is_connected():
         cursor.close()
-        conn.close()
+        connection.close()
 
-    except mysql.connector.Error as err:
-        if err.errno == errorcode.ER_ACCESS_DENIED_ERROR:
-            print("Error: Access denied. Check your username or password.")
-        elif err.errno == errorcode.ER_BAD_DB_ERROR:
-            print("Error: Database does not exist.")
-        else:
-            print(f"Error connecting to MySQL: {err}")
-
-if __name__ == "__main__":
-    create_database()
